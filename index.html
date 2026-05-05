@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Pro English Lab+ | Ôn tập đa trò chơi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #11161c;
+            --bg-card: #1a1f2a;
+            --bg-elevated: #252b38;
+            --text-primary: #f0f3f8;
+            --text-secondary: #a1abb9;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59,130,246,0.4);
+            --accent-soft: #2563eb;
+            --gold: #f59e0b;
+            --pink: #ec4899;
+            --green: #22c55e;
+            --red: #ef4444;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 28px;
+        }
+        body.light-theme {
+            --bg-primary: #f4f7fc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --text-primary: #0b1120;
+            --text-secondary: #334155;
+            --border: rgba(0,0,0,0.08);
+        }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: all 0.2s; line-height: 1.5; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-elevated); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+        .app-container { max-width: 1440px; margin: 0 auto; padding: 1.5rem 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+        .logo h1 { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), #818cf8, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .toolbar { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+        .btn-icon, .btn-small { background: var(--bg-elevated); border: 1px solid var(--border); padding: 0.5rem 1.2rem; border-radius: 40px; cursor: pointer; font-weight: 500; transition: 0.15s; font-size: 0.85rem; }
+        .btn-icon:hover, .btn-small:hover { background: var(--accent); color: white; transform: translateY(-1px); border-color: transparent; }
+        .btn-primary { background: linear-gradient(105deg, var(--accent), var(--accent-soft)); color: white; border: none; padding: 0.6rem 1.6rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px var(--accent); }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 0.5rem 1.4rem; border-radius: 40px; cursor: pointer; }
+        .clock { background: var(--bg-elevated); border-radius: 40px; padding: 0.4rem 1rem; font-size: 0.85rem; font-family: monospace; border: 1px solid var(--border); }
+        .grid-2col { display: grid; grid-template-columns: 1fr 380px; gap: 1.8rem; }
+        .main-panel, .side-panel { background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.8rem; box-shadow: var(--shadow-sm); }
+        textarea { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-primary); padding: 1rem; border-radius: var(--radius-md); resize: vertical; }
+        textarea:focus { border-color: var(--accent); outline: none; }
+        .flex-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1.2rem 0; align-items: center; }
+        .accordion-item { margin-bottom: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden; }
+        .accordion-header { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; background: var(--bg-elevated); cursor: pointer; font-weight: 600; }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; padding: 0 1rem; }
+        .accordion-content.open { max-height: 1200px; padding: 1rem; }
+        
+        /* Vocabulary grid */
+        .vocab-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; max-height: 400px; overflow-y: auto; }
+        .vocab-card { background: var(--bg-elevated); border-radius: 16px; padding: 12px; width: calc(50% - 6px); min-width: 170px; cursor: pointer; transition: 0.2s; border-left: 3px solid var(--accent); }
+        .vocab-card:hover { transform: translateY(-3px); filter: brightness(1.05); }
+        .vocab-word { font-weight: 700; font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+        .vocab-meaning { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; }
+        .vocab-badge { font-size: 0.7rem; background: rgba(59,130,246,0.2); display: inline-block; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+        .speak-icon { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; padding: 0 4px; }
+        .speak-icon:hover { color: var(--accent); }
+        
+        /* Word detail panel */
+        .word-detail-panel { margin-top: 16px; background: var(--bg-elevated); border-radius: 16px; padding: 16px; display: none; }
+        .colloc-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .colloc-item { background: rgba(59,130,246,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; }
+        .example-sentence { background: var(--bg-card); padding: 10px; border-radius: 12px; margin: 10px 0; font-style: italic; border-left: 3px solid var(--gold); }
+        
+        /* Flashcard flip & game styles */
+        .flashcard-container { perspective: 1000px; margin-top: 16px; }
+        .flashcard { background: var(--bg-elevated); border-radius: 20px; padding: 24px; text-align: center; cursor: pointer; transition: transform 0.4s; transform-style: preserve-3d; min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        .flashcard-front, .flashcard-back { backface-visibility: hidden; width: 100%; }
+        .flashcard-back { display: none; }
+        .flashcard.flipped .flashcard-front { display: none; }
+        .flashcard.flipped .flashcard-back { display: block; }
+        .flashcard-word-front { font-size: 1.8rem; font-weight: 800; color: var(--accent); margin-bottom: 12px; word-break: break-word; }
+        .flashcard-controls { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+        .rating-btn { background: var(--bg-card); border: none; padding: 8px 16px; border-radius: 40px; cursor: pointer; font-weight: 600; }
+        .rating-btn.hard { color: #f97316; }
+        .rating-btn.good { color: #22c55e; }
+        .rating-btn.easy { color: #3b82f6; }
+        .saved-words-list { max-height: 200px; overflow-y: auto; margin-top: 12px; }
+        .saved-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--border); }
+        .saved-word { font-weight: 600; flex: 1; }
+        .due-badge { background: var(--accent); padding: 2px 8px; border-radius: 20px; margin-left: 8px; font-size: 0.7rem; }
+        .remove-word { color: #ef4444; cursor: pointer; background: none; border: none; margin-left: 8px; }
+        
+        /* Game styles */
+        .game-option { background: var(--bg-elevated); padding: 12px; margin: 8px 0; border-radius: 16px; cursor: pointer; transition: 0.1s; }
+        .game-option:hover { background: var(--accent); color: white; }
+        .game-feedback { margin-top: 12px; padding: 8px; border-radius: 12px; }
+        .game-input { width: 100%; padding: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); }
+        
+        /* Grammar card */
+        .grammar-card { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 1rem; margin-top: 1rem; }
+        .grammar-card h1, .grammar-card h2, .grammar-card h3 { color: var(--accent); margin: 0.8rem 0 0.4rem; }
+        .grammar-card ul, .grammar-card ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+        .grammar-card pre { background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 12px; overflow-x: auto; }
+        .grammar-card code { background: rgba(0,0,0,0.2); padding: 0.2rem 0.4rem; border-radius: 6px; }
+        
+        .pragmatic-card { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; }
+        .pragmatic-scenario { background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); margin: 0.5rem 0; border-left: 3px solid var(--gold); }
+        .feedback-area { margin-top: 0.8rem; padding: 0.8rem; border-radius: var(--radius-sm); }
+        
+        .error-item { background: rgba(239,68,68,0.1); border-left: 3px solid var(--red); padding: 0.5rem; margin: 0.5rem 0; }
+        .quiz-item { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; }
+        .quiz-option { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; cursor: pointer; }
+        .result-card { background: var(--bg-elevated); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; }
+        .history-item { padding: 0.5rem; cursor: pointer; border-bottom: 1px solid var(--border); }
+        .history-item:hover { background: var(--bg-card); }
+        .loading-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--text-secondary); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 900px) { .grid-2col { grid-template-columns: 1fr; } .app-container { padding: 1rem; } .vocab-card { width: 100%; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div class="logo"><h1>✨ Pro English Lab+ <span style="font-size:0.75rem;">v2.6 | Game Zone</span></h1></div>
+            <div class="clock" id="liveClock"></div>
+        </div>
+        <div class="toolbar">
+            <div class="stat-card" style="background: var(--bg-elevated); padding: 0.3rem 1rem; border-radius: 40px;"><span id="totalAnalysisCount">0</span> phân tích</div>
+            <button id="themeToggleBtn" class="btn-icon">🌙 Dark</button>
+            <button id="cefrTestBtn" class="btn-icon">📊 Test trình độ</button>
+        </div>
+    </div>
+
+    <div class="grid-2col">
+        <div class="main-panel">
+            <h3>✍️ Nhập văn bản (Anh/Việt)</h3>
+            <textarea id="inputText" rows="5" placeholder="Nhập đoạn văn..."></textarea>
+            <div class="flex-row">
+                <button id="processBtn" class="btn-primary">🚀 Phân tích ngay</button>
+                <button id="speakFullBtn" class="btn-outline">🔊 Đọc toàn bộ</button>
+                <button id="correctBtn" class="btn-outline">✍️ Sửa lỗi câu</button>
+                <button id="recordCompareBtn" class="btn-outline">🎙️ Ghi âm & so sánh</button>
+                <select id="speedSelect"><option value="0.8">0.8x</option><option value="1" selected>1x</option><option value="1.2">1.2x</option></select>
+            </div>
+            <div id="resultArea"></div>
+            <div id="translationArea" class="result-card" style="display: none;"></div>
+            <div id="posHighlightArea" class="result-card" style="margin-top: 1rem; display: none;"></div>
+        </div>
+
+        <div class="side-panel">
+            <div class="accordion-item"><div class="accordion-header"><span>📖 Từ vựng nâng cao</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open"><div id="vocabContainer" class="vocab-grid"></div><div id="wordDetailPanel" class="word-detail-panel"></div></div></div>
+            <div class="accordion-item"><div class="accordion-header"><span>🎮 Ôn tập thông minh (Trò chơi)</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open">
+                    <div id="savedWordsList" class="saved-words-list"></div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0;">
+                        <button id="gameFlashcardBtn" class="btn-small">🃏 Flashcard</button>
+                        <button id="gameMcqBtn" class="btn-small">📝 Trắc nghiệm</button>
+                        <button id="gameSpellingBtn" class="btn-small">✍️ Đánh vần</button>
+                        <button id="gameMatchBtn" class="btn-small">🃟 Ghép đôi</button>
+                        <button id="gameFillBtn" class="btn-small">📖 Điền từ</button>
+                    </div>
+                    <div id="gameArea" class="flashcard-container" style="margin-top: 16px;"></div>
+                </div></div>
+            <div class="accordion-item"><div class="accordion-header"><span>📊 Error Tracker</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open"><canvas id="errorChart" width="200" height="150" style="max-width:100%;"></canvas><div id="errorStats"></div></div></div>
+            <div class="accordion-item"><div class="accordion-header"><span>🧠 Bài tập đa dạng</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open"><div id="quizContainer">👉 Sau phân tích sẽ có bài tập</div></div></div>
+            <div class="accordion-item"><div class="accordion-header"><span>🎭 Luyện giao tiếp thực tế</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open">
+                    <div id="pragmaticArea" class="pragmatic-card">
+                        <p>💡 Sau khi phân tích văn bản, hãy nhấn <strong>"Tạo tình huống"</strong> để thực hành giao tiếp.</p>
+                        <button id="generateScenarioBtn" class="btn-small" style="margin-bottom: 12px;">🔄 Tạo tình huống giao tiếp</button>
+                        <div id="scenarioContainer" style="display: none;">
+                            <div class="pragmatic-scenario" id="scenarioText"></div>
+                            <textarea id="userResponse" rows="3" placeholder="Nhập câu trả lời của bạn bằng tiếng Anh..." style="margin: 12px 0;"></textarea>
+                            <button id="submitResponseBtn" class="btn-small">📝 Nhận xét & gợi ý</button>
+                            <div id="responseFeedback" class="feedback-area" style="margin-top: 12px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item"><div class="accordion-header"><span>📜 Lịch sử</span><span class="toggle-icon">▼</span></div>
+                <div class="accordion-content open"><div id="historyList"></div></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== CORE SETUP (GIỮ NGUYÊN) ====================
+    let openRouterKey = localStorage.getItem('openrouter_key') || '';
+    if (!openRouterKey) openRouterKey = prompt('🔑 Nhập OpenRouter API Key (openrouter.ai):', '');
+    if (openRouterKey) localStorage.setItem('openrouter_key', openRouterKey);
+
+    let currentText = '', currentLang = 'en', currentAnalysis = null;
+    let savedWords = [];
+    let errorLog = [];
+    let cefrLevel = localStorage.getItem('cefr_level') || 'B1';
+    let totalAnalysis = parseInt(localStorage.getItem('total_analysis')||'0');
+    let history = [];
+    let currentVocabList = [];
+
+    function safeJSONParse(str, fallback) {
+        try { let clean = str.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim(); return JSON.parse(clean); } 
+        catch(e) { console.warn('JSON error', e.message); return fallback; }
+    }
+
+    async function callAI(system, user, maxTokens=1500) {
+        if (!openRouterKey) throw new Error('Missing API key');
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST', headers: { 'Authorization': `Bearer ${openRouterKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'openai/gpt-4o-mini', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.3, max_tokens: maxTokens })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        return (await res.json()).choices[0].message.content;
+    }
+
+    // ========== TỪ VỰNG NÂNG CAO (giữ nguyên) ==========
+    async function extractRichVocabulary(englishText) {
+        const system = `Trích xuất 8-10 từ vựng quan trọng từ đoạn văn. Với mỗi từ, trả về JSON array:
+        [{"word":"...","meaning":"nghĩa tiếng Việt","pos":"noun/verb/adj/adv","register":"formal/informal/neutral","collocations":["cụm từ 1","cụm từ 2"],"example":"câu ví dụ bằng tiếng Anh"}]`;
+        const resp = await callAI(system, englishText, 1800);
+        let parsed = safeJSONParse(resp, []);
+        if (!parsed.length) {
+            let words = englishText.toLowerCase().match(/\b[a-z]{5,}\b/g) || [];
+            parsed = [...new Set(words)].slice(0,8).map(w => ({ word: w, meaning: `(tạm dịch: ${w})`, pos: "unknown", register: "neutral", collocations: [], example: "" }));
+        }
+        return parsed;
+    }
+
+    async function enrichWordMeaning(word) {
+        const system = `Bạn là nhà ngôn ngữ học. Với từ "${word}", hãy trả về JSON hợp lệ:
+        {"meaning": "nghĩa tiếng Việt", "pos": "noun/verb/adj/adv", "register": "formal/informal/neutral", "collocations": ["cụm từ 1", "cụm từ 2"], "example": "Câu ví dụ bằng tiếng Anh"}`;
+        const resp = await callAI(system, word, 600);
+        return safeJSONParse(resp, { meaning: "Đang cập nhật", pos: "unknown", register: "neutral", collocations: [], example: "" });
+    }
+
+    function speakWord(word) {
+        let utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = parseFloat(document.getElementById('speedSelect')?.value || 1);
+        speechSynthesis.speak(utterance);
+    }
+
+    // ========== PHÂN TÍCH CHÍNH (giữ nguyên) ==========
+    async function processText() {
+        let text = document.getElementById('inputText').value.trim();
+        if (!text) return alert('Nhập văn bản!');
+        currentText = text;
+        currentLang = /[àáảãạăắằẳẵặâấầẩẫậđ]/.test(text) ? 'vi' : 'en';
+        document.getElementById('resultArea').innerHTML = '<div class="result-card"><div class="loading-spinner"></div> Đang phân tích...</div>';
+        try {
+            let englishVersion = currentLang === 'en' ? text : await callAI('Dịch sang tiếng Anh (chỉ trả về bản dịch)', text, 1000);
+            let summary = await callAI('Tóm tắt đoạn văn sau bằng tiếng Việt (3-4 câu)', englishVersion, 500);
+            let grammar = await callAI(`Phân tích ngữ pháp chuyên sâu đoạn văn tiếng Anh sau. Trình bày bằng markdown, có cấu trúc rõ ràng (các thì, cấu trúc câu, thành ngữ).`, englishVersion, 1800);
+            let vocab = await extractRichVocabulary(englishVersion);
+            let advancedQuiz = await (async () => {
+                const system = `Dựa vào đoạn văn, tạo 2 câu hỏi: 1) điền từ (cloze), 2) sắp xếp từ. Trả về JSON: [{"type":"cloze","sentence":"...","options":["..."],"answer":"..."}, {"type":"rearrange","words":["..."],"correct":"..."}]`;
+                const resp = await callAI(system, englishVersion, 1000);
+                return safeJSONParse(resp, []);
+            })();
+            let posRaw = await callAI('Phân tích từ loại cho từng từ trong câu đầu tiên. Trả về JSON: [{"word":"...","pos":"noun/verb/adj/adv"}]', englishVersion.split('.')[0], 800);
+            let posJson = safeJSONParse(posRaw, []);
+            
+            currentAnalysis = { englishVersion, summary, grammar, vocab, advancedQuiz, posJson };
+            totalAnalysis++; localStorage.setItem('total_analysis', totalAnalysis);
+            renderResults();
+            
+            if (currentLang === 'vi') {
+                document.getElementById('translationArea').innerHTML = `<strong>🌐 Bản dịch tiếng Anh:</strong><br>${escapeHtml(englishVersion)}`;
+                document.getElementById('translationArea').style.display = 'block';
+            } else {
+                document.getElementById('translationArea').style.display = 'none';
+            }
+            
+            if (posJson.length) renderPOSHighlight(posJson);
+            renderAdvancedQuiz(advancedQuiz);
+            updateStatsUI();
+            history.unshift({ title: text.substring(0,50), text, date: new Date().toLocaleString() });
+            if (history.length > 8) history.pop();
+            localStorage.setItem('eng_history', JSON.stringify(history));
+            renderHistory();
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70 });
+        } catch(e) { document.getElementById('resultArea').innerHTML = `<div class="result-card error-item">❌ Lỗi: ${e.message}</div>`; }
+    }
+
+    function renderResults() {
+        let html = `<div class="result-card"><strong>✨ Tóm tắt:</strong> ${currentAnalysis.summary}</div>
+                    <div class="grammar-card"><strong>📖 Phân tích ngữ pháp & cấu trúc:</strong><div class="grammar-content">${marked.parse(currentAnalysis.grammar)}</div></div>`;
+        document.getElementById('resultArea').innerHTML = html;
+        renderVocabulary(currentAnalysis.vocab);
+    }
+
+    function renderVocabulary(vocabArray) {
+        currentVocabList = vocabArray;
+        const container = document.getElementById('vocabContainer');
+        if (!vocabArray.length) { container.innerHTML = '<div>Không tìm thấy từ vựng</div>'; return; }
+        container.innerHTML = vocabArray.map(v => `
+            <div class="vocab-card" data-word="${v.word}">
+                <div class="vocab-word">
+                    ${v.word}
+                    <button class="speak-icon" data-word="${v.word}">🔊</button>
+                </div>
+                <div class="vocab-meaning">${v.meaning || ''}</div>
+                <div class="vocab-badge">${v.register || 'neutral'} • ${v.pos || ''}</div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.speak-icon').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakWord(btn.dataset.word);
+            });
+        });
+        document.querySelectorAll('.vocab-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.classList.contains('speak-icon')) return;
+                showWordDetail(card.dataset.word);
+            });
+        });
+    }
+
+    async function showWordDetail(word) {
+        let vocabItem = currentVocabList.find(v => v.word === word);
+        if (!vocabItem) return;
+        let detail = vocabItem;
+        if (!detail.collocations || !detail.collocations.length || !detail.example) {
+            detail = await enrichWordMeaning(word);
+            let idx = currentVocabList.findIndex(v => v.word === word);
+            if (idx !== -1) Object.assign(currentVocabList[idx], detail);
+        }
+        const panel = document.getElementById('wordDetailPanel');
+        let collocHtml = detail.collocations?.map(c => `<span class="colloc-item">${c}</span>`).join('') || '<span>Chưa có</span>';
+        panel.innerHTML = `
+            <strong style="font-size:1.2rem;">📘 ${detail.word}</strong> <span style="background:var(--accent); padding:2px 8px; border-radius:20px;">${detail.pos}</span>
+            <div style="margin:10px 0;"><strong>Nghĩa:</strong> ${detail.meaning}</div>
+            <div><strong>🔗 Collocations:</strong> <div class="colloc-list">${collocHtml}</div></div>
+            <div><strong>🎭 Register:</strong> ${detail.register}</div>
+            <div class="example-sentence"><strong>📝 Ví dụ:</strong> ${detail.example}</div>
+            <div><button class="btn-small" onclick="speakWord('${detail.word}')">🔊 Nghe phát âm</button>
+            <button class="btn-small save-word-detail" data-word="${detail.word}" data-meaning="${detail.meaning}" data-pos="${detail.pos}" data-register="${detail.register}" data-coll='${JSON.stringify(detail.collocations)}' data-example="${detail.example}">💾 Lưu vào flashcard</button></div>
+        `;
+        panel.style.display = 'block';
+        document.querySelector('.save-word-detail')?.addEventListener('click', (e) => {
+            let w = e.target.dataset.word;
+            let cardData = {
+                word: w,
+                meaning: e.target.dataset.meaning,
+                pos: e.target.dataset.pos,
+                register: e.target.dataset.register,
+                collocations: JSON.parse(e.target.dataset.coll),
+                example: e.target.dataset.example
+            };
+            saveWordToFlashcard(cardData);
+            alert(`Đã lưu "${w}" vào flashcard!`);
+        });
+    }
+
+    function saveWordToFlashcard(cardData) {
+        if (!cardData.word) return;
+        let existing = savedWords.find(w => w.word === cardData.word);
+        if (!existing) {
+            savedWords.push({
+                word: cardData.word,
+                meaning: cardData.meaning,
+                pos: cardData.pos,
+                register: cardData.register,
+                collocations: cardData.collocations,
+                example: cardData.example,
+                interval: 0,
+                ease: 2.5,
+                lastReview: 0,
+                nextReview: 0
+            });
+        } else {
+            if (cardData.meaning) existing.meaning = cardData.meaning;
+            if (cardData.collocations?.length) existing.collocations = cardData.collocations;
+            if (cardData.example) existing.example = cardData.example;
+            if (cardData.pos) existing.pos = cardData.pos;
+            if (cardData.register) existing.register = cardData.register;
+        }
+        localStorage.setItem('saved_words', JSON.stringify(savedWords));
+        updateSavedUI();
+    }
+
+    function updateSavedUI() {
+        let container = document.getElementById('savedWordsList');
+        if (!savedWords.length) { container.innerHTML = '-- Chưa có từ --'; return; }
+        let now = Date.now();
+        container.innerHTML = savedWords.map((w, i) => {
+            let dueClass = (w.nextReview <= now || w.nextReview === 0) ? '<span class="due-badge">📌 Đến hạn</span>' : '';
+            return `<div class="saved-item">
+                        <div class="saved-word">${w.word} ${dueClass}<br><span style="font-size:0.7rem;">${w.meaning}</span></div>
+                        <div>
+                            <button class="btn-small speak-saved" data-word="${w.word}">🔊</button>
+                            <button class="remove-word" data-remove="${i}">🗑️</button>
+                        </div>
+                    </div>`;
+        }).join('');
+        document.querySelectorAll('.speak-saved').forEach(btn => btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakWord(btn.dataset.word);
+        }));
+        document.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => {
+            let idx = parseInt(btn.dataset.remove);
+            savedWords.splice(idx, 1);
+            localStorage.setItem('saved_words', JSON.stringify(savedWords));
+            updateSavedUI();
+        }));
+    }
+
+    // ==================== CÁC TRÒ CHƠI ÔN TẬP (THAY THẾ FLASHCARD CŨ) ====================
+    let gameDeck = [];
+    let gameIndex = 0;
+    let gameScore = { correct: 0, total: 0 };
+    let currentGameMode = null;
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function getDueWords() {
+        let now = Date.now();
+        let due = savedWords.filter(w => w.nextReview <= now || w.nextReview === 0);
+        if (!due.length) due = savedWords;
+        return shuffleArray([...due]);
+    }
+
+    // Flashcard (lật thẻ) - giữ nguyên cơ chế cũ
+    function startFlashcardGame() {
+        if (!savedWords.length) return alert('Chưa có từ vựng! Hãy lưu từ từ phần Từ vựng nâng cao.');
+        gameDeck = getDueWords();
+        gameIndex = 0;
+        gameScore = { correct: 0, total: gameDeck.length };
+        currentGameMode = 'flashcard';
+        displayFlashcardGame();
+    }
+
+    function displayFlashcardGame() {
+        if (gameIndex >= gameDeck.length) {
+            document.getElementById('gameArea').innerHTML = `<div class="result-card">🎉 Hoàn thành! Đúng ${gameScore.correct}/${gameScore.total}. <button class="btn-small" onclick="startFlashcardGame()">🔄 Chơi lại</button></div>`;
+            return;
+        }
+        const card = gameDeck[gameIndex];
+        const area = document.getElementById('gameArea');
+        area.innerHTML = `
+            <div class="flashcard" id="flashcardGame">
+                <div class="flashcard-front">
+                    <div class="flashcard-word-front">${card.word}</div>
+                    <div style="font-size:0.8rem; margin-top:12px;">👆 Click để xem nghĩa</div>
+                </div>
+                <div class="flashcard-back">
+                    <div><strong>📖 ${card.word}</strong> (${card.pos})</div>
+                    <div>✨ ${card.meaning}</div>
+                    <div>🔗 ${(card.collocations || []).slice(0,3).join(', ')}</div>
+                    <div>🎭 ${card.register}</div>
+                    <div class="example-sentence">📝 ${card.example}</div>
+                    <button class="btn-small speak-flashcard" data-word="${card.word}">🔊 Nghe</button>
+                </div>
+            </div>
+            <div class="flashcard-controls">
+                <button class="rating-btn hard" data-rating="2">😓 Khó</button>
+                <button class="rating-btn good" data-rating="4">😊 Tốt</button>
+                <button class="rating-btn easy" data-rating="5">😎 Dễ</button>
+            </div>
+        `;
+        const flashEl = document.getElementById('flashcardGame');
+        flashEl.addEventListener('click', () => flashEl.classList.toggle('flipped'));
+        document.querySelector('.speak-flashcard')?.addEventListener('click', (e) => { e.stopPropagation(); speakWord(card.word); });
+        document.querySelectorAll('.rating-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let rating = parseInt(btn.dataset.rating);
+                let idx = savedWords.findIndex(w => w.word === card.word);
+                if (idx !== -1) {
+                    savedWords[idx] = updateFlashcardSM2(savedWords[idx], rating);
+                    localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                }
+                gameScore.correct += (rating >= 4 ? 1 : 0);
+                gameIndex++;
+                displayFlashcardGame();
+                if (rating >= 4 && typeof confetti === 'function') confetti({ particleCount: 30, spread: 50 });
+                updateSavedUI();
+            });
+        });
+    }
+
+    // Multiple choice: chọn nghĩa đúng
+    function startMcqGame() {
+        if (!savedWords.length) return alert('Chưa có từ vựng!');
+        gameDeck = getDueWords();
+        gameIndex = 0;
+        gameScore = { correct: 0, total: gameDeck.length };
+        currentGameMode = 'mcq';
+        displayMcqGame();
+    }
+
+    function displayMcqGame() {
+        if (gameIndex >= gameDeck.length) {
+            document.getElementById('gameArea').innerHTML = `<div class="result-card">🎉 Kết thúc trắc nghiệm! Đúng ${gameScore.correct}/${gameScore.total}. <button class="btn-small" onclick="startMcqGame()">🔄 Chơi lại</button></div>`;
+            return;
+        }
+        const card = gameDeck[gameIndex];
+        // Lấy 3 từ khác làm đáp án nhiễu
+        let otherMeanings = savedWords.filter(w => w.word !== card.word).map(w => w.meaning);
+        otherMeanings = [...new Set(otherMeanings)].filter(m => m && m !== card.meaning);
+        let options = [card.meaning];
+        while (options.length < 4 && otherMeanings.length) {
+            let rand = otherMeanings.shift();
+            if (!options.includes(rand)) options.push(rand);
+        }
+        while (options.length < 4) options.push("(Từ khác)");
+        options = shuffleArray(options);
+        const area = document.getElementById('gameArea');
+        area.innerHTML = `
+            <div class="flashcard-word-front" style="font-size:1.2rem;">📌 ${card.word}</div>
+            <div style="margin: 12px 0;">Chọn nghĩa đúng:</div>
+            ${options.map(opt => `<div class="game-option" data-value="${opt}">${opt}</div>`).join('')}
+            <div class="game-feedback" id="mcqFeedback"></div>
+        `;
+        document.querySelectorAll('.game-option').forEach(optDiv => {
+            optDiv.addEventListener('click', () => {
+                let selected = optDiv.dataset.value;
+                let fb = document.getElementById('mcqFeedback');
+                if (selected === card.meaning) {
+                    fb.innerHTML = '<span style="color: #22c55e;">✅ Chính xác!</span>';
+                    gameScore.correct++;
+                    if (typeof confetti === 'function') confetti({ particleCount: 30, spread: 50 });
+                    // Cập nhật SM2 cho từ này (coi như quality=4)
+                    let idx = savedWords.findIndex(w => w.word === card.word);
+                    if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 4);
+                    localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                    updateSavedUI();
+                } else {
+                    fb.innerHTML = `<span style="color: #ef4444;">❌ Sai. Đáp án: ${card.meaning}</span>`;
+                    // quality=2
+                    let idx = savedWords.findIndex(w => w.word === card.word);
+                    if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 2);
+                    localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                    updateSavedUI();
+                }
+                gameIndex++;
+                setTimeout(() => displayMcqGame(), 1200);
+            });
+        });
+    }
+
+    // Spelling challenge: nghe và đánh vần
+    function startSpellingGame() {
+        if (!savedWords.length) return alert('Chưa có từ vựng!');
+        gameDeck = getDueWords();
+        gameIndex = 0;
+        gameScore = { correct: 0, total: gameDeck.length };
+        currentGameMode = 'spelling';
+        displaySpellingGame();
+    }
+
+    function displaySpellingGame() {
+        if (gameIndex >= gameDeck.length) {
+            document.getElementById('gameArea').innerHTML = `<div class="result-card">🎉 Hoàn thành đánh vần! Đúng ${gameScore.correct}/${gameScore.total}. <button class="btn-small" onclick="startSpellingGame()">🔄 Chơi lại</button></div>`;
+            return;
+        }
+        const card = gameDeck[gameIndex];
+        const area = document.getElementById('gameArea');
+        area.innerHTML = `
+            <div style="text-align: center;">
+                <div class="flashcard-word-front">🔊 Nghe và đánh vần</div>
+                <button class="btn-small" id="speakWordBtn" style="margin: 12px 0;">🔊 Nghe từ</button>
+                <div style="margin: 12px 0;">Nghĩa: ${card.meaning}</div>
+                <input type="text" id="spellingInput" class="game-input" placeholder="Nhập từ...">
+                <button id="submitSpelling" class="btn-small" style="margin-top: 12px;">Kiểm tra</button>
+                <div id="spellingFeedback" class="game-feedback"></div>
+            </div>
+        `;
+        document.getElementById('speakWordBtn').addEventListener('click', () => speakWord(card.word));
+        document.getElementById('submitSpelling').addEventListener('click', () => {
+            let userAnswer = document.getElementById('spellingInput').value.trim().toLowerCase();
+            let correctWord = card.word.toLowerCase();
+            let fb = document.getElementById('spellingFeedback');
+            if (userAnswer === correctWord) {
+                fb.innerHTML = '<span style="color: #22c55e;">✅ Đúng chính tả!</span>';
+                gameScore.correct++;
+                let idx = savedWords.findIndex(w => w.word === card.word);
+                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 4);
+                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                updateSavedUI();
+                if (typeof confetti === 'function') confetti({ particleCount: 30, spread: 50 });
+            } else {
+                fb.innerHTML = `<span style="color: #ef4444;">❌ Sai. Đáp án: ${card.word}</span>`;
+                let idx = savedWords.findIndex(w => w.word === card.word);
+                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 2);
+                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                updateSavedUI();
+            }
+            gameIndex++;
+            setTimeout(() => displaySpellingGame(), 1500);
+        });
+    }
+
+    // Match pairs: ghép từ với nghĩa
+    function startMatchGame() {
+        if (!savedWords.length) return alert('Chưa có từ vựng!');
+        let words = getDueWords();
+        let pairs = [];
+        words.forEach(w => {
+            pairs.push({ type: 'word', content: w.word, pairId: w.word });
+            pairs.push({ type: 'meaning', content: w.meaning, pairId: w.word });
+        });
+        pairs = shuffleArray(pairs);
+        let selected = null;
+        let matched = [];
+        const area = document.getElementById('gameArea');
+        function renderMatch() {
+            area.innerHTML = `
+                <div style="text-align: center;"><strong>Ghép từ với nghĩa</strong></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 16px 0;">
+                    ${pairs.map((p, idx) => `
+                        <div class="game-option match-card" data-idx="${idx}" data-pair="${p.pairId}" data-type="${p.type}" style="width: 150px; text-align: center; ${matched.includes(idx) ? 'opacity:0.3; pointer-events:none;' : ''}">
+                            ${p.content}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="matchFeedback" class="game-feedback"></div>
+                <button id="resetMatch" class="btn-small">🔄 Chơi lại</button>
+            `;
+            document.querySelectorAll('.match-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    if (matched.includes(parseInt(card.dataset.idx))) return;
+                    if (selected === null) {
+                        selected = { idx: parseInt(card.dataset.idx), pair: card.dataset.pair, type: card.dataset.type };
+                        card.style.border = '2px solid var(--accent)';
+                    } else {
+                        let currentIdx = parseInt(card.dataset.idx);
+                        if (selected.pair === card.dataset.pair && selected.type !== card.dataset.type) {
+                            matched.push(selected.idx, currentIdx);
+                            gameScore.correct++;
+                            document.getElementById('matchFeedback').innerHTML = '<span style="color: #22c55e;">✅ Ghép đúng!</span>';
+                            let wordObj = savedWords.find(w => w.word === selected.pair);
+                            if (wordObj) {
+                                let idx = savedWords.findIndex(w => w.word === wordObj.word);
+                                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 4);
+                                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                                updateSavedUI();
+                            }
+                            if (typeof confetti === 'function') confetti({ particleCount: 30, spread: 50 });
+                        } else {
+                            document.getElementById('matchFeedback').innerHTML = '<span style="color: #ef4444;">❌ Sai, thử lại!</span>';
+                            let wordObj = savedWords.find(w => w.word === selected.pair);
+                            if (wordObj) {
+                                let idx = savedWords.findIndex(w => w.word === wordObj.word);
+                                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 2);
+                                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                                updateSavedUI();
+                            }
+                        }
+                        selected = null;
+                        document.querySelectorAll('.match-card').forEach(c => c.style.border = '');
+                        if (matched.length === pairs.length) {
+                            document.getElementById('matchFeedback').innerHTML = `<div class="result-card">🎉 Hoàn thành! Đúng ${gameScore.correct}/${pairs.length/2} cặp.</div>`;
+                        } else {
+                            setTimeout(() => { document.getElementById('matchFeedback').innerHTML = ''; renderMatch(); }, 1200);
+                        }
+                    }
+                });
+            });
+            document.getElementById('resetMatch').addEventListener('click', () => startMatchGame());
+        }
+        gameScore = { correct: 0, total: pairs.length/2 };
+        renderMatch();
+    }
+
+    // Fill in blank: điền từ vào câu có sẵn (dùng AI tạo câu hoặc dùng example)
+    async function startFillGame() {
+        if (!savedWords.length) return alert('Chưa có từ vựng!');
+        gameDeck = getDueWords();
+        gameIndex = 0;
+        gameScore = { correct: 0, total: gameDeck.length };
+        currentGameMode = 'fill';
+        displayFillGame();
+    }
+
+    function displayFillGame() {
+        if (gameIndex >= gameDeck.length) {
+            document.getElementById('gameArea').innerHTML = `<div class="result-card">🎉 Hoàn thành điền từ! Đúng ${gameScore.correct}/${gameScore.total}. <button class="btn-small" onclick="startFillGame()">🔄 Chơi lại</button></div>`;
+            return;
+        }
+        const card = gameDeck[gameIndex];
+        let sentence = card.example && card.example !== "" ? card.example : `${card.word} is an important word to remember.`;
+        let blankSentence = sentence.replace(new RegExp(`\\b${card.word}\\b`, 'gi'), '______');
+        const area = document.getElementById('gameArea');
+        area.innerHTML = `
+            <div style="text-align: center;">
+                <div class="flashcard-word-front">📝 Điền từ thích hợp</div>
+                <div style="margin: 16px 0; padding: 12px; background: var(--bg-card); border-radius: 16px;">${blankSentence}</div>
+                <div>Gợi ý nghĩa: ${card.meaning}</div>
+                <input type="text" id="fillInput" class="game-input" placeholder="Nhập từ..." style="margin: 12px 0;">
+                <button id="submitFill" class="btn-small">Kiểm tra</button>
+                <div id="fillFeedback" class="game-feedback"></div>
+            </div>
+        `;
+        document.getElementById('submitFill').addEventListener('click', () => {
+            let userAnswer = document.getElementById('fillInput').value.trim().toLowerCase();
+            let correct = card.word.toLowerCase();
+            let fb = document.getElementById('fillFeedback');
+            if (userAnswer === correct) {
+                fb.innerHTML = '<span style="color: #22c55e;">✅ Đúng!</span>';
+                gameScore.correct++;
+                let idx = savedWords.findIndex(w => w.word === card.word);
+                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 4);
+                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                updateSavedUI();
+                if (typeof confetti === 'function') confetti({ particleCount: 30, spread: 50 });
+            } else {
+                fb.innerHTML = `<span style="color: #ef4444;">❌ Sai. Đáp án: ${card.word}</span>`;
+                let idx = savedWords.findIndex(w => w.word === card.word);
+                if (idx !== -1) savedWords[idx] = updateFlashcardSM2(savedWords[idx], 2);
+                localStorage.setItem('saved_words', JSON.stringify(savedWords));
+                updateSavedUI();
+            }
+            gameIndex++;
+            setTimeout(() => displayFillGame(), 1500);
+        });
+    }
+
+    // Hàm cập nhật SM2 dùng chung
+    function updateFlashcardSM2(wordObj, quality) {
+        let { interval=0, ease=2.5 } = wordObj;
+        if (quality >= 3) {
+            if (interval === 0) interval = 1;
+            else if (interval === 1) interval = 6;
+            else interval = Math.round(interval * ease);
+            ease = ease + (0.1 - (5-quality)*0.08);
+            if (ease < 1.3) ease = 1.3;
+        } else {
+            interval = 1;
+            ease = Math.max(1.3, ease - 0.2);
+        }
+        wordObj.interval = interval;
+        wordObj.ease = ease;
+        wordObj.lastReview = Date.now();
+        wordObj.nextReview = Date.now() + interval * 24 * 3600 * 1000;
+        return wordObj;
+    }
+
+    // ========== CÁC HÀM KHÁC (GIỮ NGUYÊN) ==========
+    function renderPOSHighlight(posArr) {
+        let container = document.getElementById('posHighlightArea');
+        let colored = posArr.map(item => `<span class="pos-${item.pos}">${item.word}</span> `).join('');
+        container.innerHTML = `<strong>🎨 Từ loại (câu đầu):</strong> ${colored}`;
+        container.style.display = 'block';
+    }
+    function renderAdvancedQuiz(quiz) {
+        let container = document.getElementById('quizContainer');
+        if (!quiz || !quiz.length) { container.innerHTML = '<div>Chưa có bài tập.</div>'; return; }
+        let html = '';
+        quiz.forEach((q,idx) => {
+            if (q.type === 'cloze') {
+                html += `<div class="quiz-item"><div>${q.sentence}</div><div>${q.options.map(opt=>`<label><input type="radio" name="quiz${idx}" value="${opt}"> ${opt}</label>`).join('')}</div><button class="btn-small check-cloze" data-idx="${idx}" data-answer="${q.answer}">Kiểm tra</button><div id="fb${idx}"></div></div>`;
+            } else if (q.type === 'rearrange') {
+                html += `<div class="quiz-item"><div>Sắp xếp: ${q.words.join(', ')}</div><input type="text" id="rearrange${idx}" placeholder="Viết câu hoàn chỉnh"><button class="btn-small check-rearrange" data-idx="${idx}" data-correct="${q.correct}">Kiểm tra</button><div id="fb${idx}"></div></div>`;
+            }
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.check-cloze').forEach(btn=>btn.addEventListener('click',()=>{ let idx=btn.dataset.idx, correct=btn.dataset.answer, selected=document.querySelector(`input[name="quiz${idx}"]:checked`); document.getElementById(`fb${idx}`).innerHTML = (selected && selected.value===correct) ? '✅ Đúng' : '❌ Sai'; }));
+        document.querySelectorAll('.check-rearrange').forEach(btn=>btn.addEventListener('click',()=>{ let idx=btn.dataset.idx, correct=btn.dataset.correct, user=document.getElementById(`rearrange${idx}`).value.trim(); document.getElementById(`fb${idx}`).innerHTML = (user.toLowerCase()===correct.toLowerCase()) ? '✅ Đúng' : `❌ Sai. Đáp án: ${correct}`; }));
+    }
+    async function handleCorrectWithTracking() {
+        let sentence = document.getElementById('inputText').value.trim();
+        if (!sentence) return alert('Nhập câu cần sửa.');
+        let result = await detailedErrorCorrection(sentence);
+        errorLog.unshift({ type: result.errorType, sentence, corrected: result.corrected, timestamp: new Date().toLocaleString() });
+        localStorage.setItem('error_log', JSON.stringify(errorLog));
+        updateErrorChart();
+        document.getElementById('resultArea').innerHTML = `<div class="result-card"><strong>✍️ Sửa lỗi:</strong> ${result.corrected}<br><strong>Loại lỗi:</strong> ${result.errorType}<br><strong>Giải thích:</strong> ${result.explanation}<br>📘 Ví dụ: ${result.examples.join('; ')}</div>`;
+    }
+    async function detailedErrorCorrection(sentence) {
+        const system = `Bạn là chuyên gia ngôn ngữ học. Phân tích lỗi trong câu tiếng Anh sau. Trả về JSON hợp lệ: {"corrected": "...", "errorType": "grammar|vocabulary|word order|transfer|punctuation", "explanation": "...", "examples": ["..."]}`;
+        const resp = await callAI(system, sentence, 800);
+        return safeJSONParse(resp, { corrected: sentence, errorType: "unknown", explanation: "Không thể phân tích", examples: [] });
+    }
+    function updateErrorChart() {
+        let counts = { grammar:0, vocabulary:0, transfer:0, punctuation:0, other:0 };
+        errorLog.forEach(e=>{ if (counts[e.type]!==undefined) counts[e.type]++; else counts.other++; });
+        let ctx = document.getElementById('errorChart').getContext('2d');
+        if (window.errorChartInstance) window.errorChartInstance.destroy();
+        window.errorChartInstance = new Chart(ctx, { type: 'bar', data: { labels: Object.keys(counts), datasets: [{ label: 'Số lỗi', data: Object.values(counts), backgroundColor: '#ef4444' }] } });
+    }
+    let recognition = null;
+    function initSpeechRecognition() { if ('webkitSpeechRecognition' in window) { recognition = new webkitSpeechRecognition(); recognition.continuous = false; recognition.lang = 'en-US'; } }
+    function compareWithReference(spoken, expected) {
+        let sim = spoken.toLowerCase().trim() === expected.toLowerCase().trim() ? 100 : (spoken.toLowerCase().includes(expected.toLowerCase()) || expected.toLowerCase().includes(spoken.toLowerCase())) ? 70 : 30;
+        return { score: sim, feedback: sim > 80 ? "Tốt!" : sim > 50 ? "Gần đúng." : "Cần luyện thêm." };
+    }
+    function recordAndCompare() {
+        if (!recognition) { alert('Trình duyệt không hỗ trợ ghi âm.'); return; }
+        let expected = currentAnalysis?.englishVersion || document.getElementById('inputText').value;
+        recognition.start();
+        recognition.onresult = (event) => { let spoken = event.results[0][0].transcript; let res = compareWithReference(spoken, expected); alert(`Bạn nói: "${spoken}"\nĐiểm: ${res.score}/100\n${res.feedback}`); };
+        recognition.onerror = () => alert('Lỗi ghi âm');
+    }
+    function speakFull() { if (currentAnalysis?.englishVersion) { let u = new SpeechSynthesisUtterance(currentAnalysis.englishVersion); u.lang='en-US'; u.rate=parseFloat(document.getElementById('speedSelect').value); speechSynthesis.speak(u); } }
+    function showCEFRTest() {
+        const questions = [
+            { text: "She ____ to the cinema every Sunday.", options: ["go", "goes", "going", "went"], correct: "goes" },
+            { text: "If I had known, I ____ you.", options: ["will tell", "would tell", "would have told", "told"], correct: "would have told" },
+            { text: "The book is ____ the table.", options: ["on", "in", "at", "by"], correct: "on" }
+        ];
+        let score = 0;
+        for (let q of questions) {
+            let ans = prompt(`${q.text}\n${q.options.join(", ")}`);
+            if (ans && ans.trim().toLowerCase() === q.correct) score++;
+        }
+        let level = score <= 1 ? "A2" : score === 2 ? "B1" : "B2";
+        cefrLevel = level;
+        localStorage.setItem('cefr_level', level);
+        alert(`Trình độ: ${level}`);
+    }
+    function updateStatsUI() { document.getElementById('totalAnalysisCount').innerText = totalAnalysis; }
+    function renderHistory() { let container = document.getElementById('historyList'); if (!history.length) { container.innerHTML='-- Trống --'; return; } container.innerHTML = history.map((h,i)=>`<div class="history-item" data-idx="${i}">📌 ${h.title} <span style="font-size:0.7rem;">${h.date}</span></div>`).join(''); document.querySelectorAll('.history-item').forEach(el=>el.addEventListener('click',()=>{ document.getElementById('inputText').value = history[el.dataset.idx].text; processBtn.click(); })); }
+    function loadData() {
+        let sw = localStorage.getItem('saved_words'); if (sw) savedWords = JSON.parse(sw);
+        let el = localStorage.getItem('error_log'); if (el) errorLog = JSON.parse(el);
+        let hist = localStorage.getItem('eng_history'); if (hist) history = JSON.parse(hist);
+        updateSavedUI(); updateErrorChart(); updateStatsUI(); renderHistory();
+    }
+    function updateClock() { let d=new Date(); document.getElementById('liveClock').innerHTML=`📅 ${d.toLocaleDateString('vi-VN')} • ⏰ ${d.toLocaleTimeString()}`; }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ return m==='&'?'&amp;':m==='<'?'&lt;':'&gt;';}); }
+
+    // ========== LUYỆN GIAO TIẾP (giữ nguyên) ==========
+    async function generateScenario() {
+        if (!currentAnalysis || !currentAnalysis.englishVersion) {
+            alert('Hãy phân tích một văn bản trước.');
+            return;
+        }
+        const scenarioDiv = document.getElementById('scenarioContainer');
+        const scenarioText = document.getElementById('scenarioText');
+        scenarioDiv.style.display = 'block';
+        scenarioText.innerHTML = '<div class="loading-spinner"></div> Đang tạo tình huống...';
+        document.getElementById('responseFeedback').innerHTML = '';
+        document.getElementById('userResponse').value = '';
+        try {
+            const prompt = `Dựa vào nội dung đoạn văn sau (bằng tiếng Anh), hãy tạo MỘT tình huống giao tiếp thực tế bằng tiếng Việt, yêu cầu người học viết câu trả lời bằng tiếng Anh. Tình huống nên liên quan đến chủ đề, có yếu tố lịch sự, thuyết phục, hoặc xử lý tình huống. Chỉ trả về tình huống, không kèm đáp án.`;
+            const scenario = await callAI(prompt, currentAnalysis.englishVersion, 400);
+            scenarioText.innerHTML = `📢 <strong>Tình huống:</strong><br>${scenario}`;
+        } catch(e) {
+            scenarioText.innerHTML = `Lỗi: ${e.message}`;
+        }
+    }
+
+    async function submitResponse() {
+        const scenario = document.getElementById('scenarioText').innerText;
+        const userResponse = document.getElementById('userResponse').value.trim();
+        if (!userResponse) {
+            alert('Vui lòng nhập câu trả lời.');
+            return;
+        }
+        const feedbackDiv = document.getElementById('responseFeedback');
+        feedbackDiv.innerHTML = '<div class="loading-spinner"></div> Đang phân tích câu trả lời...';
+        try {
+            const evaluationPrompt = `Bạn là chuyên gia ngữ dụng học. Dựa vào tình huống: "${scenario}". Người học trả lời: "${userResponse}". Hãy đánh giá câu trả lời về: 
+- Tính lịch sự (politeness)
+- Sự tự nhiên (naturalness)
+- Phù hợp văn hóa/ngữ cảnh
+- Gợi ý cải thiện (viết lại câu mẫu nếu cần)
+Trả về bằng tiếng Việt, trình bày rõ ràng.`;
+            const evaluation = await callAI(evaluationPrompt, '', 700);
+            feedbackDiv.innerHTML = `<div class="result-card" style="margin:0; background:var(--bg-elevated);">📝 <strong>Nhận xét:</strong><br>${evaluation}</div>`;
+            if (typeof confetti === 'function') confetti({ particleCount: 40, spread: 60 });
+        } catch(e) {
+            feedbackDiv.innerHTML = `<div class="error-item">Lỗi: ${e.message}</div>`;
+        }
+    }
+
+    // Khởi tạo sự kiện
+    setInterval(updateClock,1000); updateClock();
+    function toggleTheme() { document.body.classList.toggle('light-theme'); }
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    const processBtn = document.getElementById('processBtn');
+    processBtn.addEventListener('click', processText);
+    document.getElementById('correctBtn').addEventListener('click', handleCorrectWithTracking);
+    document.getElementById('speakFullBtn').addEventListener('click', speakFull);
+    document.getElementById('recordCompareBtn').addEventListener('click', recordAndCompare);
+    document.getElementById('cefrTestBtn').addEventListener('click', showCEFRTest);
+    document.getElementById('generateScenarioBtn').addEventListener('click', generateScenario);
+    document.getElementById('submitResponseBtn').addEventListener('click', submitResponse);
+    
+    // Gắn sự kiện cho các nút game
+    document.getElementById('gameFlashcardBtn').addEventListener('click', startFlashcardGame);
+    document.getElementById('gameMcqBtn').addEventListener('click', startMcqGame);
+    document.getElementById('gameSpellingBtn').addEventListener('click', startSpellingGame);
+    document.getElementById('gameMatchBtn').addEventListener('click', startMatchGame);
+    document.getElementById('gameFillBtn').addEventListener('click', startFillGame);
+    
+    initSpeechRecognition();
+    loadData();
+    document.querySelectorAll('.accordion-header').forEach(header=>{ header.addEventListener('click',()=>{ header.nextElementSibling.classList.toggle('open'); }); });
+</script>
+</body>
+</html>
